@@ -1,0 +1,58 @@
+# Customer Support Copilot
+
+An inbox for a support agent at Island Cart (fictional Jamaican grocery delivery). Pick a ticket and Claude triages it (category, priority, sentiment, a one-line summary), finds the right help articles, and drafts a reply in the chosen tone. One click makes the reply shorter, warmer, more formal or simpler.
+
+Part of Tajé Thomas's AI portfolio. Powered by Claude.
+
+**Live demo:** https://taje-support-copilot.vercel.app  
+**Portfolio pillar:** AI & Software Systems  
+**More of my work:** [all projects](https://github.com/tret234/Taje_P_A_Thomas_AI_Systems_Portfolio)
+
+![Screenshot](docs/screenshot.jpg)
+
+## How it works
+
+- Claude answers with structured output (a JSON schema called `support_assist`), so the result is always clean JSON the page can show.
+- The knowledge base is `kb.json` (9 articles). Claude can only cite article ids that exist; anything else is dropped.
+- The reply must open with a specific empathy line, use the customer's name and details, and end with the ticket number. The page flags a draft that forgets the ticket number.
+- Sample tickets are in `sample-tickets.json`, and visitors can paste their own.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env   # then add your ANTHROPIC_API_KEY
+export $(grep -v '^#' .env | xargs)   # or set the variables another way
+npm start
+```
+
+Open http://localhost:3003
+
+## Settings
+
+See `.env.example`. `ANTHROPIC_API_KEY` and `DATABASE_URL` are required.
+
+## API
+
+- `GET /api/meta`
+- `GET /api/tickets`
+- `POST /api/analyze` {ticket, tone}
+- `POST /api/refine` {reply, instruction, ticket}
+- `GET /api/history`
+- `GET /health`
+
+## Deploy
+
+Import this repository into Vercel as a new project and leave **Root Directory** empty. Add `ANTHROPIC_API_KEY` (your Claude key) and `DATABASE_URL` (a Neon pooled connection string), then deploy. The app creates its own tables on the first visit. Optional: `CLAUDE_MODEL`, `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MIN`.
+
+## Rebuild or extend it with Claude Code
+
+`CLAUDE_CODE_PROMPT.md` has the prompt that describes this app, ready to paste into Claude Code.
+
+## Built with
+
+| | |
+|---|---|
+| **Languages** | JavaScript, HTML, CSS, SQL |
+| **Tools** | Node.js 24, Express 5, Anthropic SDK (Claude API), Neon Postgres (pg), Vercel Functions, Claude structured outputs (JSON schema), JSON help-centre knowledge base |
+| **Architecture** | Ticket inbox UI → Express 5 API on Vercel Functions → Claude triage with a JSON schema (topic, priority, mood) → matching help-centre articles → Claude drafts the reply in the chosen tone → Neon Postgres |

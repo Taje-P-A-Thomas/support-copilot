@@ -1,0 +1,52 @@
+{
+  "company": "Island Cart",
+  "about": "Island Cart is a fictional online grocery delivery service in Kingston and St Andrew, Jamaica, used for this demo.",
+  "agentSignature": "The Island Cart Support Team",
+  "articles": [
+    {
+      "id": "KB-01",
+      "title": "Delivery areas and time slots",
+      "body": "We deliver across Kingston and St Andrew, plus Portmore and Spanish Town. Delivery slots are 2 hours long, from 8:00 a.m. to 8:00 p.m., Monday to Saturday. Sunday delivery runs 10:00 a.m. to 4:00 p.m. Orders placed before 12 noon can be delivered the same day if slots are free. Delivery fee is JMD 600, free on orders over JMD 12,000."
+    },
+    {
+      "id": "KB-02",
+      "title": "Late or missed deliveries",
+      "body": "If a driver is more than 30 minutes past the end of the slot, the customer gets a JMD 600 credit (the delivery fee) automatically within 24 hours. Agents can check the driver's live status in the dispatch tool. If a delivery is missed entirely, offer the next available slot with priority, and the delivery fee is refunded."
+    },
+    {
+      "id": "KB-03",
+      "title": "Missing, damaged or wrong items",
+      "body": "Customers must report missing, damaged or wrong items within 48 hours of delivery. Ask for a photo of damaged items. Agents may issue a refund to the original payment method or store credit for the item value without supervisor approval up to JMD 5,000 per order. Above JMD 5,000 needs a supervisor. Refunds to cards take 5 to 10 business days; store credit is instant."
+    },
+    {
+      "id": "KB-04",
+      "title": "Substitutions",
+      "body": "If an item is out of stock, our shoppers pick a similar item at the same or lower price unless the customer chose 'No substitutions' at checkout. Customers can reject a substitution at the door and are not charged for it. Price differences are refunded automatically."
+    },
+    {
+      "id": "KB-05",
+      "title": "Changing or cancelling an order",
+      "body": "Orders can be changed or cancelled free of charge until the shopper starts picking, usually 2 hours before the delivery slot. After picking starts, cancellation carries a JMD 1,000 restocking fee. Items can be added to an order up to 3 hours before the slot."
+    },
+    {
+      "id": "KB-06",
+      "title": "Payments and billing",
+      "body": "We accept Visa, Mastercard, Lynk and cash on delivery for orders under JMD 20,000. The card is authorised at checkout and charged after delivery for the final amount, so customers may briefly see a pending hold. A duplicate pending hold usually drops off within 3 to 5 business days. Confirmed double charges are refunded in full and escalated to billing."
+    },
+    {
+      "id": "KB-07",
+      "title": "Island Cart Rewards",
+      "body": "Customers earn 1 point per JMD 100 spent. 500 points equal JMD 500 off. Points expire after 12 months without an order. Points for an order post 24 hours after delivery. Agents can add up to 300 goodwill points for service issues."
+    },
+    {
+      "id": "KB-08",
+      "title": "Account and login help",
+      "body": "Customers can reset their password from the login page with 'Forgot password'. Agents must never ask for a password or full card number. To change the account email or phone number, verify the customer with their last order number and delivery address."
+    },
+    {
+      "id": "KB-09",
+      "title": "Escalation rules",
+      "body": "Escalate to a supervisor when: refund over JMD 5,000, food safety concern (spoiled meat, illness), threats or abusive language, legal or media mentions, suspected fraud, or the third contact about the same issue."
+    }
+  ]
+}

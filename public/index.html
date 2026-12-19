@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Support Copilot · Tajé Thomas AI Portfolio</title>
+  <meta name="theme-color" content="#0a0e1c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <nav class="nav">
+      <a class="brand" href="/"><span class="mark">T</span><span>Tajé Thomas <b>AI Portfolio</b></span></a>
+      <div class="nav-right"><span class="live-pill"><i></i>Live demo</span><span class="by">Powered by Claude</span></div>
+    </nav>
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow">03 · Customer support</span>
+        <h1>AI Support <span class="grad">Copilot</span></h1>
+        <p class="lead">Pick a ticket from Island Cart, a fictional grocery delivery service. Claude triages it, finds the right policy and drafts a reply your agent can edit and send.</p>
+        <ul class="hero-points"><li>Priority and mood</li><li>Policy-backed replies</li><li>Escalation rules</li><li>One-click rewrites</li></ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="page grid">
+    <aside class="inbox card">
+      <div class="inbox-head">
+        <h2>Inbox <span class="pill" id="inboxCount"></span></h2>
+        <button class="btn small secondary" id="newBtn">＋ New ticket</button>
+      </div>
+      <ul id="tickets" class="tickets"><li class="skeleton" style="height:76px"></li><li class="skeleton" style="height:76px"></li><li class="skeleton" style="height:76px"></li></ul>
+    </aside>
+
+    <section class="ticket card" id="ticketPane">
+      <div class="empty-state big">
+        <div class="icon">🎧</div>
+        <strong>Select a ticket to start</strong>
+        <span>Or paste your own with “New ticket”.</span>
+      </div>
+    </section>
+
+    <section class="draft card" id="draftPane">
+      <div class="draft-head">
+        <h2><span class="spark">✦</span> Draft reply</h2>
+        <select id="tone" aria-label="Tone">
+          <option value="friendly">Friendly</option>
+          <option value="professional">Professional</option>
+          <option value="apologetic">Apologetic</option>
+        </select>
+      </div>
+      <textarea id="reply" placeholder="The AI draft appears here. You can edit it before sending." rows="14"></textarea>
+      <div class="refine" id="refine">
+        <button class="btn small secondary" data-i="Make it shorter">Shorter</button>
+        <button class="btn small secondary" data-i="Make it warmer and more personal">Warmer</button>
+        <button class="btn small secondary" data-i="Make it more formal">More formal</button>
+        <button class="btn small secondary" data-i="Rewrite it in plain, simple English with short sentences">Simpler</button>
+      </div>
+      <div class="draft-actions">
+        <button class="btn" id="analyzeBtn" disabled>✨ Analyze &amp; draft</button>
+        <button class="btn secondary" id="copyBtn" disabled>Copy reply</button>
+      </div>
+      <p class="muted small" id="draftStatus"></p>
+    </section>
+  </main>
+
+  <dialog id="newDialog" class="card">
+    <form method="dialog" id="newForm">
+      <h2>New ticket</h2>
+      <div class="field"><label for="nCustomer">Customer name</label><input id="nCustomer" required maxlength="80" /></div>
+      <div class="field"><label for="nChannel">Channel</label>
+        <select id="nChannel"><option value="email">Email</option><option value="chat">Live chat</option><option value="whatsapp">WhatsApp</option></select></div>
+      <div class="field"><label for="nSubject">Subject</label><input id="nSubject" maxlength="200" /></div>
+      <div class="field"><label for="nBody">Message</label><textarea id="nBody" rows="6" required maxlength="4000"></textarea></div>
+      <div class="dialog-actions">
+        <button class="btn secondary" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn" value="ok">Add ticket</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer"><span><span class="mark sm">T</span>Built by <strong>Tajé Thomas</strong> · AI automation portfolio</span><span>Powered by Claude · All demo data is fictional</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>

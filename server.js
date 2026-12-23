@@ -168,7 +168,7 @@ app.post('/api/refine', rateLimit(), async (req, res, next) => {
       model: MODEL,
       max_tokens: 1200,
       system: `You edit customer support replies for ${kb.company}. Apply the agent's instruction and return ONLY the revised reply text, nothing else.
-Keep: the opening empathy statement (specific to the problem), the customer's name and details, every factual promise unchanged, and the closing line with ticket number ${ticket.id}. Never add promises that were not in the original.`,
+Make a real, noticeable change that matches the instruction. Keep: the opening empathy statement (specific to the problem), the customer's name and details, every factual promise unchanged, and the closing line with ticket number ${ticket.id}. Never add promises that were not in the original.`,
       messages: [{ role: 'user', content: `Customer ticket:\n${ticket.body}\n\nCurrent reply:\n${reply}\n\nInstruction: ${instruction}` }],
     });
     report(APP_ID, 'reply_refined', {});

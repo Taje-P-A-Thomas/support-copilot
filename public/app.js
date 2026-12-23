@@ -8,6 +8,10 @@ const statusEl = document.getElementById('draftStatus');
 const refineEl = document.getElementById('refine');
 
 let tickets = [];
+const newClientId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+let clientId;
+try { clientId = localStorage.getItem('support-client') || newClientId(); localStorage.setItem('support-client', clientId); }
+catch { clientId = newClientId(); }
 let current = null;
 let busy = false;
 
@@ -125,9 +129,9 @@ replyEl.addEventListener('input', () => { copyBtn.disabled = !replyEl.value; });
 // New ticket dialog
 const dialog = document.getElementById('newDialog');
 document.getElementById('newBtn').addEventListener('click', () => dialog.showModal());
-dialog.addEventListener('close', () => {
+dialog.addEventListener('close', async () => {
   if (dialog.returnValue !== 'ok') return;
-  const t = {
+  let t = {
     id: `IC-${Math.floor(20000 + Math.random() * 79999)}`,
     customer: document.getElementById('nCustomer').value.trim(),
     channel: document.getElementById('nChannel').value,
@@ -136,13 +140,18 @@ dialog.addEventListener('close', () => {
     receivedAt: new Date().toISOString(),
   };
   if (!t.customer || !t.body) return;
-  tickets.unshift(t);
   document.getElementById('newForm').reset();
+  // Save it so it's still in the inbox after a reload.
+  let saveError = '';
+  try { t = (await post('/api/tickets', { ticket: t, client: clientId })).ticket; }
+  catch (e) { saveError = `⚠️ Couldn't save the ticket (${e.message}). It stays here until you reload.`; }
+  tickets.unshift(t);
   select(t.id);
+  if (saveError) statusEl.textContent = saveError;
 });
 
 (async () => {
-  const res = await fetch('/api/tickets');
+  const res = await fetch(`/api/tickets?client=${encodeURIComponent(clientId)}`);
   tickets = (await res.json()).tickets || [];
   renderInbox();
 })();

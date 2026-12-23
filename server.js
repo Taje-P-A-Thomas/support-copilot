@@ -6,14 +6,15 @@ const path = require('path');
 const crypto = require('crypto');
 const kb = require('./kb.json');
 const sampleTickets = require('./sample-tickets.json');
-const { MODEL, getClient, textOf, structured, errorHandler } = require('./lib/claude');
+const { MODEL, getClient, textOf, structured, errorHandler, useDemo, aiStatus } = require('./lib/claude');
+useDemo(require('./demo'));
 const { createStore, dataMiddleware } = require('./lib/store');
 const { rateLimit } = require('./lib/ratelimit');
 const { report } = require('./lib/dashboard');
 
 const APP_ID = 'support-copilot';
 const PORT = process.env.PORT || 3003;
-const db = createStore('support', { analyses: [] });
+const db = createStore('support', { analyses: [], tickets: [] });
 
 const CATEGORIES = ['delivery', 'missing_or_damaged', 'refund', 'billing', 'order_change', 'account', 'product_question', 'complaint', 'other'];
 const TONES = {
@@ -86,16 +87,37 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public'))); // local only: on Vercel, public/ is served by the CDN
-app.get('/api/ai-status', (req, res) => res.json({ ai: Boolean(process.env.ANTHROPIC_API_KEY) }));
+app.get('/api/ai-status', (req, res) => res.json(aiStatus()));
 app.use(dataMiddleware());
 
 app.get('/api/meta', (req, res) => {
   res.json({ company: kb.company, model: MODEL, tones: Object.keys(TONES), categories: CATEGORIES, articles: kb.articles.map(({ id, title }) => ({ id, title })) });
 });
 
+// Sample tickets store how many minutes ago they arrived, so their ages stay realistic on every visit.
+// Tickets a visitor adds are saved for that browser (owner = the page's client id).
+const cleanClient = (v) => (typeof v === 'string' && /^[\w-]{8,64}$/.test(v) ? v : '');
 app.get('/api/tickets', (req, res) => {
-  const done = new Set(db.data.analyses.map((a) => a.ticket.id));
-  res.json({ tickets: sampleTickets.map((t) => ({ ...t, analyzed: done.has(t.id) })) });
+  const now = Date.now();
+  const client = cleanClient(req.query.client);
+  const latest = new Map();
+  for (const a of db.data.analyses) if (!latest.has(a.ticket.id)) latest.set(a.ticket.id, a);
+  const own = client ? db.data.tickets.filter((t) => t.owner === client).map(({ owner, ...t }) => t) : [];
+  const samples = sampleTickets.map(({ receivedMinutesAgo, ...t }) => ({ ...t, receivedAt: new Date(now - receivedMinutesAgo * 60000).toISOString() }));
+  res.json({ tickets: [...own, ...samples].map((t) => ({ ...t, analyzed: latest.has(t.id), analysis: latest.get(t.id) || undefined })) });
+});
+
+app.post('/api/tickets', rateLimit({ max: 30 }), (req, res, next) => {
+  try {
+    const client = cleanClient(req.body?.client);
+    if (!client) return res.status(400).json({ error: 'Missing client id.' });
+    const ticket = cleanTicket(req.body?.ticket);
+    if (sampleTickets.some((t) => t.id === ticket.id) || db.data.tickets.some((t) => t.id === ticket.id)) ticket.id = `IC-${crypto.randomInt(20000, 99999)}`;
+    const saved = { ...ticket, receivedAt: new Date().toISOString(), owner: client };
+    db.push('tickets', saved, 200);
+    const { owner, ...out } = saved;
+    res.status(201).json({ ticket: out });
+  } catch (e) { next(e); }
 });
 
 app.post('/api/analyze', rateLimit(), async (req, res, next) => {

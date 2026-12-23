@@ -5,7 +5,7 @@
     "channel": "email",
     "subject": "Eggs smashed AGAIN",
     "body": "Hi, this is the second time this month my eggs came smashed. Two trays this time, JMD 1,800 each, and the juice box was leaking all over the bread too. I have photos. I'm honestly getting tired of this. Order #88213.",
-    "receivedAt": "2026-12-12T14:05:00Z"
+    "receivedMinutesAgo": 140
   },
   {
     "id": "IC-10483",
@@ -13,7 +13,7 @@
     "channel": "chat",
     "subject": "Where is my order?",
     "body": "My slot was 4 to 6 and it's now 6:50. Nobody called. I have guests coming at 8. Order 88240. What is going on??",
-    "receivedAt": "2026-12-12T23:50:00Z"
+    "receivedMinutesAgo": 6
   },
   {
     "id": "IC-10484",
@@ -21,7 +21,7 @@
     "channel": "email",
     "subject": "Charged twice?",
     "body": "Good morning. I see two charges of JMD 9,460 on my card from yesterday for one order (88197). Can you check please? Thanks.",
-    "receivedAt": "2026-12-12T13:12:00Z"
+    "receivedMinutesAgo": 265
   },
   {
     "id": "IC-10485",
@@ -29,7 +29,7 @@
     "channel": "whatsapp",
     "subject": "Change delivery time",
     "body": "Hey can I move tomorrow's delivery from 10-12 to sometime after 3? Also add 2 bags of ice if possible. Order 88255",
-    "receivedAt": "2026-12-12T20:30:00Z"
+    "receivedMinutesAgo": 52
   },
   {
     "id": "IC-10486",
@@ -37,6 +37,6 @@
     "channel": "email",
     "subject": "Chicken smelled off",
     "body": "The whole chicken I received yesterday smelled bad when I opened it, and my son had a stomach ache after eating some of the rice I cooked near it. I want a full refund for the order (JMD 14,300) and I want to know what you're doing about this.",
-    "receivedAt": "2026-12-12T16:45:00Z"
+    "receivedMinutesAgo": 31
   }
 ]

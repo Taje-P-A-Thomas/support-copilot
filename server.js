@@ -17,7 +17,17 @@ const PORT = process.env.PORT || 3003;
 // Tickets and analyses visitors add clear at midnight (Jamaica time), so the inbox starts each day on the samples.
 const db = createStore('support', { analyses: [], tickets: [] }, { daily: ['analyses', 'tickets'] });
 
-const CATEGORIES = ['delivery', 'missing_or_damaged', 'refund', 'billing', 'order_change', 'account', 'product_question', 'complaint', 'other'];
+const CATEGORIES = [
+  'delivery',
+  'missing_or_damaged',
+  'refund',
+  'billing',
+  'order_change',
+  'account',
+  'product_question',
+  'complaint',
+  'other',
+];
 const TONES = {
   friendly: 'warm, friendly and conversational',
   professional: 'polished, professional and concise',
@@ -40,14 +50,33 @@ const analysisTool = {
       category: { type: 'string', enum: CATEGORIES },
       priority: { type: 'string', enum: ['low', 'normal', 'high', 'urgent'] },
       sentiment: { type: 'string', enum: ['positive', 'neutral', 'frustrated', 'angry'] },
-      kb_articles: { type: 'array', items: { type: 'string' }, description: 'IDs of the help-centre articles used, e.g. KB-03.' },
+      kb_articles: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'IDs of the help-centre articles used, e.g. KB-03.',
+      },
       escalate: { type: 'boolean', description: 'True when the escalation rules (KB-09) say a supervisor is needed.' },
       escalation_reason: { type: 'string', description: 'Why it needs a supervisor. Empty when escalate is false.' },
-      next_steps: { type: 'array', items: { type: 'string' }, description: '2-5 concrete actions for the agent, in order.' },
+      next_steps: {
+        type: 'array',
+        items: { type: 'string' },
+        description: '2-5 concrete actions for the agent, in order.',
+      },
       reply: { type: 'string', description: 'The full reply to send to the customer.' },
       internal_note: { type: 'string', description: 'Short note for the ticket history (not sent to the customer).' },
     },
-    required: ['summary', 'customer_goal', 'category', 'priority', 'sentiment', 'kb_articles', 'escalate', 'next_steps', 'reply', 'internal_note'],
+    required: [
+      'summary',
+      'customer_goal',
+      'category',
+      'priority',
+      'sentiment',
+      'kb_articles',
+      'escalate',
+      'next_steps',
+      'reply',
+      'internal_note',
+    ],
   },
 };
 
@@ -59,7 +88,11 @@ function cleanTicket(t = {}) {
     subject: String(t.subject || '').slice(0, 200),
     body: String(t.body || '').slice(0, 4000),
   };
-  if (!ticket.body.trim()) { const e = new Error('The ticket needs a message body.'); e.status = 400; throw e; }
+  if (!ticket.body.trim()) {
+    const e = new Error('The ticket needs a message body.');
+    e.status = 400;
+    throw e;
+  }
   return ticket;
 }
 
@@ -92,7 +125,13 @@ app.get('/api/ai-status', (req, res) => res.json(aiStatus()));
 app.use(dataMiddleware());
 
 app.get('/api/meta', (req, res) => {
-  res.json({ company: kb.company, model: MODEL, tones: Object.keys(TONES), categories: CATEGORIES, articles: kb.articles.map(({ id, title }) => ({ id, title })) });
+  res.json({
+    company: kb.company,
+    model: MODEL,
+    tones: Object.keys(TONES),
+    categories: CATEGORIES,
+    articles: kb.articles.map(({ id, title }) => ({ id, title })),
+  });
 });
 
 // Sample tickets store how many minutes ago they arrived, so their ages stay realistic on every visit.
@@ -104,8 +143,17 @@ app.get('/api/tickets', (req, res) => {
   const latest = new Map();
   for (const a of db.data.analyses) if (!latest.has(a.ticket.id)) latest.set(a.ticket.id, a);
   const own = client ? db.data.tickets.filter((t) => t.owner === client).map(({ owner, ...t }) => t) : [];
-  const samples = sampleTickets.map(({ receivedMinutesAgo, ...t }) => ({ ...t, receivedAt: new Date(now - receivedMinutesAgo * 60000).toISOString() }));
-  res.json({ tickets: [...own, ...samples].map((t) => ({ ...t, analyzed: latest.has(t.id), analysis: latest.get(t.id) || undefined })) });
+  const samples = sampleTickets.map(({ receivedMinutesAgo, ...t }) => ({
+    ...t,
+    receivedAt: new Date(now - receivedMinutesAgo * 60000).toISOString(),
+  }));
+  res.json({
+    tickets: [...own, ...samples].map((t) => ({
+      ...t,
+      analyzed: latest.has(t.id),
+      analysis: latest.get(t.id) || undefined,
+    })),
+  });
 });
 
 app.post('/api/tickets', rateLimit({ max: 30 }), (req, res, next) => {
@@ -113,12 +161,15 @@ app.post('/api/tickets', rateLimit({ max: 30 }), (req, res, next) => {
     const client = cleanClient(req.body?.client);
     if (!client) return res.status(400).json({ error: 'Missing client id.' });
     const ticket = cleanTicket(req.body?.ticket);
-    if (sampleTickets.some((t) => t.id === ticket.id) || db.data.tickets.some((t) => t.id === ticket.id)) ticket.id = `IC-${crypto.randomInt(20000, 99999)}`;
+    if (sampleTickets.some((t) => t.id === ticket.id) || db.data.tickets.some((t) => t.id === ticket.id))
+      ticket.id = `IC-${crypto.randomInt(20000, 99999)}`;
     const saved = { ...ticket, receivedAt: new Date().toISOString(), owner: client };
     db.push('tickets', saved, 200);
     const { owner, ...out } = saved;
     res.status(201).json({ ticket: out });
-  } catch (e) { next(e); }
+  } catch (e) {
+    next(e);
+  }
 });
 
 app.post('/api/analyze', rateLimit(), async (req, res, next) => {
@@ -129,10 +180,12 @@ app.post('/api/analyze', rateLimit(), async (req, res, next) => {
       system: systemPrompt(tone, ticket.channel),
       tool: analysisTool,
       maxTokens: 2000,
-      messages: [{
-        role: 'user',
-        content: `TICKET ${ticket.id}\nChannel: ${ticket.channel}\nCustomer: ${ticket.customer}\nSubject: ${ticket.subject}\n\n${ticket.body}`,
-      }],
+      messages: [
+        {
+          role: 'user',
+          content: `TICKET ${ticket.id}\nChannel: ${ticket.channel}\nCustomer: ${ticket.customer}\nSubject: ${ticket.subject}\n\n${ticket.body}`,
+        },
+      ],
     });
 
     // Keep only article IDs that exist, and attach their titles for the UI.
@@ -154,31 +207,53 @@ app.post('/api/analyze', rateLimit(), async (req, res, next) => {
       createdAt: new Date().toISOString(),
     };
     db.push('analyses', analysis, 100);
-    report(APP_ID, 'ticket_analyzed', { category: analysis.result.category, priority: data.priority, escalate: !!data.escalate });
+    report(APP_ID, 'ticket_analyzed', {
+      category: analysis.result.category,
+      priority: data.priority,
+      escalate: !!data.escalate,
+    });
     res.json(analysis);
-  } catch (e) { next(e); }
+  } catch (e) {
+    next(e);
+  }
 });
 
 app.post('/api/refine', rateLimit(), async (req, res, next) => {
   try {
     const reply = String(req.body?.reply || '').slice(0, 5000);
     const instruction = String(req.body?.instruction || '').slice(0, 300);
-    if (!reply.trim() || !instruction.trim()) return res.status(400).json({ error: 'reply and instruction are required.' });
+    if (!reply.trim() || !instruction.trim())
+      return res.status(400).json({ error: 'reply and instruction are required.' });
     const ticket = cleanTicket(req.body?.ticket);
     const resp = await getClient().messages.create({
       model: MODEL,
       max_tokens: 1200,
       system: `You edit customer support replies for ${kb.company}. Apply the agent's instruction and return ONLY the revised reply text, nothing else.
 Make a real, noticeable change that matches the instruction. Keep: the opening empathy statement (specific to the problem), the customer's name and details, every factual promise unchanged, and the closing line with ticket number ${ticket.id}. Never add promises that were not in the original.`,
-      messages: [{ role: 'user', content: `Customer ticket:\n${ticket.body}\n\nCurrent reply:\n${reply}\n\nInstruction: ${instruction}` }],
+      messages: [
+        {
+          role: 'user',
+          content: `Customer ticket:\n${ticket.body}\n\nCurrent reply:\n${reply}\n\nInstruction: ${instruction}`,
+        },
+      ],
     });
     report(APP_ID, 'reply_refined', {});
     res.json({ reply: textOf(resp) });
-  } catch (e) { next(e); }
+  } catch (e) {
+    next(e);
+  }
 });
 
 app.get('/api/history', (req, res) => {
-  res.json({ analyses: db.data.analyses.slice(0, 30).map((a) => ({ id: a.id, ticket: a.ticket, priority: a.result.priority, category: a.result.category, createdAt: a.createdAt })) });
+  res.json({
+    analyses: db.data.analyses.slice(0, 30).map((a) => ({
+      id: a.id,
+      ticket: a.ticket,
+      priority: a.result.priority,
+      category: a.result.category,
+      createdAt: a.createdAt,
+    })),
+  });
 });
 
 app.get('/health', (req, res) => res.json({ ok: true, app: APP_ID }));

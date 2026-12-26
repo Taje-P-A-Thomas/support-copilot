@@ -8,28 +8,45 @@ const statusEl = document.getElementById('draftStatus');
 const refineEl = document.getElementById('refine');
 
 let tickets = [];
-const newClientId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const newClientId = () =>
+  crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 let clientId;
-try { clientId = localStorage.getItem('support-client') || newClientId(); localStorage.setItem('support-client', clientId); }
-catch { clientId = newClientId(); }
+try {
+  clientId = localStorage.getItem('support-client') || newClientId();
+  localStorage.setItem('support-client', clientId);
+} catch {
+  clientId = newClientId();
+}
 let current = null;
 let busy = false;
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 const PRIORITY = { urgent: 'bad', high: 'warn', normal: 'info', low: '' };
 const SENTIMENT = { angry: 'bad', frustrated: 'warn', neutral: '', positive: 'ok' };
 const CHANNEL = { email: '✉️ Email', chat: '💬 Chat', whatsapp: '🟢 WhatsApp' };
-const ago = (iso) => { if (!iso) return 'now'; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 60 ? `${Math.max(m, 0)}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`; };
+const ago = (iso) => {
+  if (!iso) return 'now';
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 60 ? `${Math.max(m, 0)}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`;
+};
 
 function renderInbox() {
   const count = document.getElementById('inboxCount');
   if (count) count.textContent = tickets.length;
-  ticketsEl.innerHTML = tickets.map((t) => `
+  ticketsEl.innerHTML = tickets
+    .map(
+      (t) => `
     <li data-id="${esc(t.id)}" class="${current?.id === t.id ? 'active' : ''}">
       <div class="row"><strong>${esc(t.customer)}</strong><span class="muted small">${ago(t.receivedAt)}</span></div>
       <div class="subj">${esc(t.subject || '(no subject)')}</div>
       <div class="row"><span class="muted small">${CHANNEL[t.channel] || ''} · ${esc(t.id)}</span>${t.analyzed ? '<span class="pill ok">drafted</span>' : ''}</div>
-    </li>`).join('');
+    </li>`,
+    )
+    .join('');
 }
 
 function renderTicket(t, analysis) {
@@ -74,7 +91,11 @@ ticketsEl.addEventListener('click', (e) => {
 });
 
 async function post(url, body) {
-  const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
@@ -83,7 +104,9 @@ async function post(url, body) {
 function setBusy(on, text = '') {
   busy = on;
   analyzeBtn.disabled = on || !current;
-  refineEl.querySelectorAll('button').forEach((b) => { b.disabled = on; });
+  refineEl.querySelectorAll('button').forEach((b) => {
+    b.disabled = on;
+  });
   statusEl.innerHTML = on ? `<span class="spinner dark"></span> ${esc(text)}` : esc(text);
 }
 
@@ -92,14 +115,22 @@ analyzeBtn.addEventListener('click', async () => {
   setBusy(true, 'Reading the ticket and the policies...');
   try {
     const { id, customer, channel, subject, body } = current;
-    const analysis = await post('/api/analyze', { ticket: { id, customer, channel, subject, body }, tone: toneEl.value });
+    const analysis = await post('/api/analyze', {
+      ticket: { id, customer, channel, subject, body },
+      tone: toneEl.value,
+    });
     current.analysis = analysis;
     current.analyzed = true;
     renderTicket(current, analysis);
     renderInbox();
     replyEl.value = analysis.result.reply;
     copyBtn.disabled = false;
-    setBusy(false, analysis.result.reply_mentions_ticket ? 'Draft ready. Review it before sending.' : 'Draft ready. Check that the ticket number is in the closing.');
+    setBusy(
+      false,
+      analysis.result.reply_mentions_ticket
+        ? 'Draft ready. Review it before sending.'
+        : 'Draft ready. Check that the ticket number is in the closing.',
+    );
   } catch (e) {
     setBusy(false, `⚠️ ${e.message}`);
   }
@@ -108,11 +139,18 @@ analyzeBtn.addEventListener('click', async () => {
 refineEl.addEventListener('click', async (e) => {
   const instruction = e.target.dataset?.i;
   if (!instruction || !current || busy) return;
-  if (!replyEl.value.trim()) { statusEl.textContent = 'Draft a reply first.'; return; }
+  if (!replyEl.value.trim()) {
+    statusEl.textContent = 'Draft a reply first.';
+    return;
+  }
   setBusy(true, `${e.target.textContent}...`);
   try {
     const { id, customer, channel, subject, body } = current;
-    const data = await post('/api/refine', { reply: replyEl.value, instruction, ticket: { id, customer, channel, subject, body } });
+    const data = await post('/api/refine', {
+      reply: replyEl.value,
+      instruction,
+      ticket: { id, customer, channel, subject, body },
+    });
     replyEl.value = data.reply;
     setBusy(false, 'Updated.');
   } catch (err) {
@@ -121,10 +159,17 @@ refineEl.addEventListener('click', async (e) => {
 });
 
 copyBtn.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(replyEl.value); statusEl.textContent = 'Copied to clipboard.'; }
-  catch { replyEl.select(); statusEl.textContent = 'Press Ctrl+C to copy.'; }
+  try {
+    await navigator.clipboard.writeText(replyEl.value);
+    statusEl.textContent = 'Copied to clipboard.';
+  } catch {
+    replyEl.select();
+    statusEl.textContent = 'Press Ctrl+C to copy.';
+  }
 });
-replyEl.addEventListener('input', () => { copyBtn.disabled = !replyEl.value; });
+replyEl.addEventListener('input', () => {
+  copyBtn.disabled = !replyEl.value;
+});
 
 // New ticket dialog
 const dialog = document.getElementById('newDialog');
@@ -143,8 +188,11 @@ dialog.addEventListener('close', async () => {
   document.getElementById('newForm').reset();
   // Save it so it's still in the inbox after a reload.
   let saveError = '';
-  try { t = (await post('/api/tickets', { ticket: t, client: clientId })).ticket; }
-  catch (e) { saveError = `⚠️ Couldn't save the ticket (${e.message}). It stays here until you reload.`; }
+  try {
+    t = (await post('/api/tickets', { ticket: t, client: clientId })).ticket;
+  } catch (e) {
+    saveError = `⚠️ Couldn't save the ticket (${e.message}). It stays here until you reload.`;
+  }
   tickets.unshift(t);
   select(t.id);
   if (saveError) statusEl.textContent = saveError;

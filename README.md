@@ -1,5 +1,7 @@
 # Customer Support Copilot
 
+![CI](https://github.com/Taje-P-A-Thomas/support-copilot/actions/workflows/ci.yml/badge.svg)
+
 An inbox for a support agent at Island Cart (fictional Jamaican grocery delivery). Pick a ticket and Claude triages it (category, priority, sentiment, a one-line summary), finds the right help articles, and drafts a reply in the chosen tone. One click makes the reply shorter, warmer, more formal or simpler.
 
 Part of Tajé Thomas's AI portfolio. Powered by Claude.
@@ -67,3 +69,8 @@ Import this repository into Vercel as a new project and leave **Root Directory**
 | **Languages** | JavaScript, HTML, CSS, SQL |
 | **Tools** | Node.js 24, Express 5, Anthropic SDK (Claude API), Neon Postgres (pg), Vercel Functions, Claude structured outputs (JSON schema), JSON help-centre knowledge base |
 | **Architecture** | Ticket inbox UI → Express 5 API on Vercel Functions → Claude triage with a JSON schema (topic, priority, mood) → matching help-centre articles → Claude drafts the reply in the chosen tone → Neon Postgres |
+
+## Checks
+
+- `npm run lint` and `npm run format:check`: ESLint and Prettier
+- `npm test`: unit tests, plus the end-to-end smoke test when `TEST_DATABASE_URL` points at an empty Postgres database (CI runs it on Postgres 16)

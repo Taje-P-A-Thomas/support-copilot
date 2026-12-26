@@ -16,6 +16,7 @@ Part of Tajé Thomas's AI portfolio. Powered by Claude.
 - The knowledge base is `kb.json` (9 articles). Claude can only cite article ids that exist; anything else is dropped.
 - The reply must open with a specific empathy line, use the customer's name and details, and end with the ticket number. The page flags a draft that forgets the ticket number.
 - Sample tickets are in `sample-tickets.json`, and visitors can paste their own.
+- Tickets and analyses visitors add clear at midnight (Jamaica time), so the inbox starts each day on the five samples.
 
 ## Demo mode and shared interface
 

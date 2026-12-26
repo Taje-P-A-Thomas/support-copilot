@@ -14,7 +14,8 @@ const { report } = require('./lib/dashboard');
 
 const APP_ID = 'support-copilot';
 const PORT = process.env.PORT || 3003;
-const db = createStore('support', { analyses: [], tickets: [] });
+// Tickets and analyses visitors add clear at midnight (Jamaica time), so the inbox starts each day on the samples.
+const db = createStore('support', { analyses: [], tickets: [] }, { daily: ['analyses', 'tickets'] });
 
 const CATEGORIES = ['delivery', 'missing_or_damaged', 'refund', 'billing', 'order_change', 'account', 'product_question', 'complaint', 'other'];
 const TONES = {

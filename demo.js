@@ -11,24 +11,37 @@ const { SAMPLES } = require('./sample-mode/answers.json');
 const { COMPANY_SIGNATURE, userText } = require('./sample-mode/wording');
 const { refine } = require('./sample-mode/refine');
 
+/**
+ * A reply's parts per tone ("friendly", "professional", "apologetic"); a part that is the same in
+ * every tone can be written once.
+ * @typedef {string | Partial<Record<string, string>>} ToneText
+ * @typedef {string[] | Partial<Record<string, string[]>>} ToneParas
+ * @typedef {{ open?: ToneText, body?: ToneParas, close?: ToneText }} ReplyRecipe
+ * @typedef {Omit<TriageResult, 'reply'> & { reply: ReplyRecipe }} SampleAnswer
+ * @typedef {ReturnType<typeof triage>} Triage
+ */
+
+/** @param {string} system */
 function toneOf(system) {
   if (/deeply apologetic/i.test(system)) return 'apologetic';
   if (/polished, professional/i.test(system)) return 'professional';
   return 'friendly';
 }
 
+/** The ticket in the request text. @param {string} text @returns {Ticket} */
 function parseTicket(text) {
   const head = text.match(/^TICKET (\S+)\nChannel: (\w+)\nCustomer: (.*)\nSubject: (.*)\n\n([\s\S]*)$/);
   if (!head) return { id: 'IC-00000', channel: 'email', customer: 'Customer', subject: '', body: text };
   return {
     id: head[1],
-    channel: head[2],
+    channel: /** @type {Ticket['channel']} */ (head[2]),
     customer: head[3].trim() || 'Customer',
     subject: head[4].trim(),
     body: head[5].trim(),
   };
 }
 
+/** @param {unknown} name */
 const firstName = (name) => {
   const n =
     String(name || '')
@@ -39,8 +52,19 @@ const firstName = (name) => {
 
 // ---------- Reply assembly ----------
 // parts: { open: { friendly, professional, apologetic }, body: [paragraphs] or { tone: [...] }, close: {tone} }
+/**
+ * @param {Ticket} t
+ * @param {string} tone
+ * @param {ReplyRecipe} parts
+ */
 function assemble(t, tone, parts) {
   const name = firstName(t.customer);
+  /**
+   * The tone's version of a part (else the friendly one), or the part itself when it is shared.
+   * @template {string | string[]} T
+   * @param {T | Partial<Record<string, T>> | undefined} v
+   * @returns {T | undefined}
+   */
   const pick = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? (v[tone] ?? v.friendly) : v);
   const ticketLine =
     t.channel === 'email'
@@ -59,17 +83,21 @@ function assemble(t, tone, parts) {
 }
 
 // ---------- Rule-based triage for tickets a visitor types ----------
+/** @param {RegExp} re @param {string} s */
 const has = (re, s) => re.test(s);
+/** JMD amounts in the text. @param {string} text */
 function amountsOf(text) {
   return [...text.matchAll(/(?:JMD|J\$|\$)\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/gi)].map((m) =>
     Number(m[1].replace(/,/g, '')),
   );
 }
+/** @param {string} text */
 function orderNo(text) {
   const m = text.match(/order\s*(?:no\.?|number|#)?\s*#?\s*(\d{4,7})/i) || text.match(/#\s?(\d{4,7})\b/);
   return m ? m[1] : '';
 }
 
+/** @param {Ticket} t */
 function triage(t) {
   const text = `${t.subject}\n${t.body}`;
   const s = text.toLowerCase();
@@ -128,11 +156,13 @@ function triage(t) {
     repeat ||
     has(/tired|annoy|frustrat|disappoint|upset|still|nobody|no one|waiting|\?\?|what is going on|not happy/, s);
   const positiveWords = has(/thank|thanks|appreciate|love|great|awesome|please/, s);
+  /** @type {TriageResult['sentiment']} */
   let sentiment = 'neutral';
   if (positiveWords && !damaged && !late && !complaint) sentiment = 'positive';
   if (frustratedWords) sentiment = 'frustrated';
   if (angryWords) sentiment = 'angry';
 
+  /** @type {string[]} */
   const escalations = [];
   if (foodSafety) escalations.push('food safety concern');
   if (threat || abusive) escalations.push('threats or abusive language');
@@ -143,13 +173,16 @@ function triage(t) {
     escalations.push(`refund over JMD 5,000 (JMD ${maxAmount.toLocaleString('en-US')})`);
   const escalate = escalations.length > 0;
 
+  /** @type {TriageResult['priority']} */
   let priority = 'normal';
   if (category === 'product_question' || (category === 'account' && !fraud)) priority = 'low';
   if (refund || billing || repeat || sentiment === 'angry' || (damaged && maxAmount > 0)) priority = 'high';
   if (foodSafety || threat || (late && has(/now|right now|tonight|guests|today|still waiting|past|over an hour/, s)))
     priority = 'urgent';
 
+  /** @type {string[]} */
   const kb = [];
+  /** @param {string} id */
   const add = (id) => {
     if (!kb.includes(id)) kb.push(id);
   };
@@ -189,6 +222,7 @@ function triage(t) {
   };
 }
 
+/** @param {Ticket} t @param {Triage} tr */
 function issuePhrase(t, tr) {
   const body = t.body.replace(/\s+/g, ' ').trim();
   const first = (body.match(/^[^.!?]+[.!?]?/) || [body])[0].trim();
@@ -204,10 +238,12 @@ function issuePhrase(t, tr) {
   return first.length > 90 ? `${first.slice(0, 87)}…` : first.replace(/[.!?]$/, '');
 }
 
+/** @param {Ticket} t @param {string} tone @param {Triage} tr */
 function customReply(t, tone, tr) {
   const ord = tr.order ? `order ${tr.order}` : 'your order';
   const amt = tr.maxAmount ? `JMD ${tr.maxAmount.toLocaleString('en-US')}` : '';
   const issue = issuePhrase(t, tr);
+  /** @type {Record<string, string>} */
   const open = {
     friendly: `I'm really sorry to hear about ${issue}${tr.repeat ? ", especially when it isn't the first time" : ''}. That's frustrating, and I want to get it sorted for you.`,
     professional: `Thank you for contacting us about ${issue}. I understand how inconvenient this is${tr.repeat ? ', particularly as it has happened before' : ''}, and I will make sure it is resolved.`,
@@ -218,6 +254,7 @@ function customReply(t, tone, tr) {
     open.professional = 'Thank you for your message. I am happy to help.';
     open.apologetic = "Thanks for reaching out, and sorry if this hasn't been clear. I'm happy to help.";
   }
+  /** @type {string[]} */
   const body = [];
   if (tr.foodSafety) {
     body.push(
@@ -318,6 +355,11 @@ function customReply(t, tone, tr) {
   return assemble(t, tone, { open, body: { [tone]: body }, close });
 }
 
+/**
+ * @param {Ticket} t
+ * @param {string} tone
+ * @returns {TriageResult}
+ */
 function customAnalysis(t, tone) {
   const tr = triage(t);
   const name = firstName(t.customer) === 'there' ? 'The customer' : firstName(t.customer);
@@ -328,6 +370,7 @@ function customAnalysis(t, tone) {
   const asked = t.body
     .replace(/^\s*(hi|hello|hey|good (morning|afternoon|evening))[^a-z0-9]*(there|team)?[,!.\s]*/i, '')
     .match(/^[^.!?]*\?/);
+  /** What the customer wants, by category. @type {Record<string, string>} */
   const goals = {
     delivery: tr.refund
       ? `Their money back${tr.maxAmount ? ` (JMD ${tr.maxAmount.toLocaleString('en-US')})` : ''} for the late delivery, and an answer on where the order is.`
@@ -345,8 +388,10 @@ function customAnalysis(t, tone) {
     complaint: 'To be heard and see the problem addressed.',
     other: 'A helpful answer to their message.',
   };
+  /** @type {string[]} */
   const steps = [];
   if (tr.escalate) steps.push(`Escalate to a supervisor: ${tr.escalations.join(', ')} (KB-09).`);
+  /** The usual next steps, by category. @type {Record<string, string[]>} */
   const S = {
     delivery: [
       `Check the driver's live status${ord} in the dispatch tool.`,
@@ -418,10 +463,12 @@ function customAnalysis(t, tone) {
   };
 }
 
+/** @param {ClaudeRequest} body @returns {TriageResult} */
 function analysis(body) {
   const t = parseTicket(userText(body));
-  const tone = toneOf(body.system || '');
-  const sample = SAMPLES[t.id];
+  // server.js always sends the system prompt as text.
+  const tone = toneOf(/** @type {string} */ (body.system || ''));
+  const sample = /** @type {Record<string, SampleAnswer>} */ (SAMPLES)[t.id];
   if (sample) {
     const { reply, ...rest } = sample;
     return { ...rest, reply: assemble(t, tone, reply) };
@@ -430,6 +477,7 @@ function analysis(body) {
 }
 
 module.exports = {
+  /** @param {ClaudeRequest} body */
   respond(body) {
     if (body?.output_config?.format?.type === 'json_schema') return { json: analysis(body) };
     return { text: refine(body) };

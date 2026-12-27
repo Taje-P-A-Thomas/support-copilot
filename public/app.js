@@ -1,15 +1,23 @@
-const ticketsEl = document.getElementById('tickets');
-const ticketPane = document.getElementById('ticketPane');
+// The page's own elements (all in index.html).
+const ticketsEl = /** @type {HTMLElement} */ (document.getElementById('tickets'));
+const ticketPane = /** @type {HTMLElement} */ (document.getElementById('ticketPane'));
 const replyEl = /** @type {HTMLTextAreaElement} */ (document.getElementById('reply'));
 const toneEl = /** @type {HTMLSelectElement} */ (document.getElementById('tone'));
 const analyzeBtn = /** @type {HTMLButtonElement} */ (document.getElementById('analyzeBtn'));
 const copyBtn = /** @type {HTMLButtonElement} */ (document.getElementById('copyBtn'));
-const statusEl = document.getElementById('draftStatus');
-const refineEl = document.getElementById('refine');
+const statusEl = /** @type {HTMLElement} */ (document.getElementById('draftStatus'));
+const refineEl = /** @type {HTMLElement} */ (document.getElementById('refine'));
 
+/**
+ * A ticket in the inbox, as /api/tickets sends it, with its newest analysis.
+ * @typedef {Ticket & { receivedAt?: string, analyzed?: boolean, analysis?: Analysis }} InboxTicket
+ */
+
+/** @type {InboxTicket[]} */
 let tickets = [];
 const newClientId = () =>
   crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+/** @type {string} */
 let clientId;
 try {
   clientId = localStorage.getItem('support-client') || newClientId();
@@ -17,17 +25,26 @@ try {
 } catch {
   clientId = newClientId();
 }
+/** @type {InboxTicket | null | undefined} */
 let current = null;
 let busy = false;
 
+/** @param {unknown} s */
 const esc = (s) =>
   String(s ?? '').replace(
     /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    (c) =>
+      /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ],
   );
+/** @type {Record<string, string>} */
 const PRIORITY = { urgent: 'bad', high: 'warn', normal: 'info', low: '' };
+/** @type {Record<string, string>} */
 const SENTIMENT = { angry: 'bad', frustrated: 'warn', neutral: '', positive: 'ok' };
+/** @type {Record<string, string>} */
 const CHANNEL = { email: '✉️ Email', chat: '💬 Chat', whatsapp: '🟢 WhatsApp' };
+/** @param {string | undefined} iso */
 const ago = (iso) => {
   if (!iso) return 'now';
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -49,6 +66,7 @@ function renderInbox() {
     .join('');
 }
 
+/** @param {InboxTicket} t @param {Analysis | undefined} analysis */
 function renderTicket(t, analysis) {
   ticketPane.innerHTML = `
     <div class="muted small">${esc(t.id)} · ${CHANNEL[t.channel] || ''}</div>
@@ -58,6 +76,7 @@ function renderTicket(t, analysis) {
     <div class="analysis">${analysis ? renderAnalysis(analysis) : '<div class="hint-box">✨ Click <strong>Analyze &amp; draft</strong> and Claude will triage this ticket and write a reply.</div>'}</div>`;
 }
 
+/** @param {Analysis} a */
 function renderAnalysis(a) {
   const r = a.result;
   return `
@@ -74,6 +93,7 @@ function renderAnalysis(a) {
     <h3>Internal note</h3><div class="note">${esc(r.internal_note)}</div>`;
 }
 
+/** @param {string | undefined} id */
 function select(id) {
   current = tickets.find((t) => t.id === id);
   if (!current) return;
@@ -90,6 +110,13 @@ ticketsEl.addEventListener('click', (e) => {
   if (li) select(li.dataset.id);
 });
 
+/**
+ * POST JSON and return the JSON answer (throws with the server's message when it fails).
+ * @template T  the answer's shape (from the type on the variable it is saved in)
+ * @param {string} url
+ * @param {unknown} body
+ * @returns {Promise<T>}
+ */
 async function post(url, body) {
   const res = await fetch(url, {
     method: 'POST',
@@ -101,10 +128,11 @@ async function post(url, body) {
   return data;
 }
 
+/** @param {boolean} on @param {string} [text] */
 function setBusy(on, text = '') {
   busy = on;
   analyzeBtn.disabled = on || !current;
-  refineEl.querySelectorAll('button').forEach((/** @type {HTMLButtonElement} */ b) => {
+  refineEl.querySelectorAll('button').forEach((b) => {
     b.disabled = on;
   });
   statusEl.innerHTML = on ? `<span class="spinner dark"></span> ${esc(text)}` : esc(text);
@@ -115,13 +143,16 @@ analyzeBtn.addEventListener('click', async () => {
   setBusy(true, 'Reading the ticket and the policies...');
   try {
     const { id, customer, channel, subject, body } = current;
+    /** @type {Analysis} */
     const analysis = await post('/api/analyze', {
       ticket: { id, customer, channel, subject, body },
       tone: toneEl.value,
     });
-    current.analysis = analysis;
-    current.analyzed = true;
-    renderTicket(current, analysis);
+    // The ticket on screen now (another one may have been opened while Claude was working).
+    const shown = /** @type {InboxTicket} */ (current);
+    shown.analysis = analysis;
+    shown.analyzed = true;
+    renderTicket(shown, analysis);
     renderInbox();
     replyEl.value = analysis.result.reply;
     copyBtn.disabled = false;
@@ -132,7 +163,7 @@ analyzeBtn.addEventListener('click', async () => {
         : 'Draft ready. Check that the ticket number is in the closing.',
     );
   } catch (e) {
-    setBusy(false, `⚠️ ${e.message}`);
+    setBusy(false, `⚠️ ${/** @type {Error} */ (e).message}`);
   }
 });
 
@@ -147,6 +178,7 @@ refineEl.addEventListener('click', async (e) => {
   setBusy(true, `${clicked.textContent}...`);
   try {
     const { id, customer, channel, subject, body } = current;
+    /** @type {{ reply: string }} */
     const data = await post('/api/refine', {
       reply: replyEl.value,
       instruction,
@@ -155,7 +187,7 @@ refineEl.addEventListener('click', async (e) => {
     replyEl.value = data.reply;
     setBusy(false, 'Updated.');
   } catch (err) {
-    setBusy(false, `⚠️ ${err.message}`);
+    setBusy(false, `⚠️ ${/** @type {Error} */ (err).message}`);
   }
 });
 
@@ -179,10 +211,13 @@ const dialog = /** @type {HTMLDialogElement} */ (document.getElementById('newDia
 );
 dialog.addEventListener('close', async () => {
   if (dialog.returnValue !== 'ok') return;
+  /** @type {InboxTicket} */
   let t = {
     id: `IC-${Math.floor(20000 + Math.random() * 79999)}`,
     customer: /** @type {HTMLInputElement} */ (document.getElementById('nCustomer')).value.trim(),
-    channel: /** @type {HTMLSelectElement} */ (document.getElementById('nChannel')).value,
+    channel: /** @type {Ticket['channel']} */ (
+      /** @type {HTMLSelectElement} */ (document.getElementById('nChannel')).value
+    ),
     subject: /** @type {HTMLInputElement} */ (document.getElementById('nSubject')).value.trim(),
     body: /** @type {HTMLTextAreaElement} */ (document.getElementById('nBody')).value.trim(),
     receivedAt: new Date().toISOString(),
@@ -192,9 +227,11 @@ dialog.addEventListener('close', async () => {
   // Save it so it's still in the inbox after a reload.
   let saveError = '';
   try {
-    t = (await post('/api/tickets', { ticket: t, client: clientId })).ticket;
+    /** @type {{ ticket: InboxTicket }} */
+    const saved = await post('/api/tickets', { ticket: t, client: clientId });
+    t = saved.ticket;
   } catch (e) {
-    saveError = `⚠️ Couldn't save the ticket (${e.message}). It stays here until you reload.`;
+    saveError = `⚠️ Couldn't save the ticket (${/** @type {Error} */ (e).message}). It stays here until you reload.`;
   }
   tickets.unshift(t);
   select(t.id);

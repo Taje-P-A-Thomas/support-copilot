@@ -3,8 +3,21 @@
 const { COMPANY_SIGNATURE, userText, sentences, stripEmoji } = require('./wording');
 
 // ---------- Refining a reply ----------
+/**
+ * A reply split into its parts. `mode` is its layout: paragraphs (email), lines (WhatsApp) or
+ * sentences in one paragraph (chat).
+ * @typedef {{ mode: 'para' | 'line' | 'inline', greet: string, paras: string[], ticketLine: string,
+ *   sign: string[] }} ReplyParts
+ */
+
+/**
+ * @param {string} reply
+ * @param {string} ticketId
+ * @returns {ReplyParts}
+ */
 function splitReply(reply, ticketId) {
   // Email replies use blank lines between paragraphs; WhatsApp uses single lines; chat is one paragraph.
+  /** @type {ReplyParts['mode']} */
   let mode = 'para';
   let paras = reply
     .replace(/\r/g, '')
@@ -21,20 +34,26 @@ function splitReply(reply, ticketId) {
     mode = 'inline';
     paras = sentences(paras[0]);
   }
+  /** @param {string} p */
   const isGreet = (p) => /^(hi|hello|hey|dear|good (morning|afternoon|evening))\b[^\n]{0,40},$/i.test(p);
+  /** @param {string} p */
   const isSign = (p) =>
     /island cart support team|^kind regards|^best regards|^regards|^sincerely|^warm (regards|wishes)|^with thanks/i.test(
       p,
     );
-  const greet = mode === 'para' && paras.length > 1 && isGreet(paras[0]) ? paras.shift() : '';
+  // shift() and pop() only run when there is a paragraph to take.
+  const greet = mode === 'para' && paras.length > 1 && isGreet(paras[0]) ? /** @type {string} */ (paras.shift()) : '';
+  /** @type {string[]} */
   const sign = [];
-  while (mode === 'para' && paras.length && isSign(paras[paras.length - 1])) sign.unshift(paras.pop());
+  while (mode === 'para' && paras.length && isSign(paras[paras.length - 1]))
+    sign.unshift(/** @type {string} */ (paras.pop()));
   let ticketLine = '';
   const ti = paras.findIndex((p) => p.includes(ticketId) && /ticket/i.test(p));
   if (ti >= 0) ticketLine = paras.splice(ti, 1)[0];
   return { mode, greet, paras, ticketLine, sign };
 }
 
+/** @param {ReplyParts} parts */
 const join = ({ mode, greet, paras, ticketLine, sign }) => {
   if (mode === 'inline') {
     // Chat: the ticket line ends the message.
@@ -43,6 +62,7 @@ const join = ({ mode, greet, paras, ticketLine, sign }) => {
   return [greet, ...paras, ticketLine, ...sign].filter(Boolean).join(mode === 'line' ? '\n' : '\n\n');
 };
 
+/** @param {ReplyParts} parts @returns {ReplyParts} */
 function shorter(parts) {
   if (parts.mode !== 'para') {
     // Chat / WhatsApp: drop pleasantries, keep the sentences that carry the facts.
@@ -53,6 +73,7 @@ function shorter(parts) {
     const trimmed = keep.slice(0, 3).map((x) => x.replace(/\s*\([^)]*\)/g, ''));
     return { ...parts, paras: parts.mode === 'line' ? trimmed : [trimmed.join(' ')] };
   }
+  /** @type {string[]} */
   const out = [];
   parts.paras.forEach((p, i) => {
     if (/^here'?s what|^for order|^to put this right|•/im.test(p)) {
@@ -77,6 +98,7 @@ function shorter(parts) {
   return { ...parts, paras: (closeless.length ? closeless : out).map((p) => p.replace(/\.{2,}/g, '.')) };
 }
 
+/** @param {ReplyParts} parts @param {string} name  the customer's first name, or "there" @returns {ReplyParts} */
 function warmer(parts, name) {
   const paras = [...parts.paras];
   const greet = parts.greet ? parts.greet.replace(/^dear /i, 'Hi ') : parts.greet;
@@ -101,6 +123,16 @@ function warmer(parts, name) {
   return { ...parts, greet, paras, sign };
 }
 
+/** @typedef {[RegExp, string | ((match: string) => string)]} Swap */
+
+/**
+ * text.replace(re, to) for a replacement that is a string or a function.
+ * @param {string} text
+ * @param {Swap} swap
+ */
+const applySwap = (text, [re, to]) => (typeof to === 'string' ? text.replace(re, to) : text.replace(re, to));
+
+/** @type {Swap[]} */
 const CONTRACTIONS = [
   [/\bI'm\b/g, 'I am'],
   [/\bI've\b/g, 'I have'],
@@ -132,10 +164,12 @@ const CONTRACTIONS = [
   [/\bthey're\b/gi, (m) => (m[0] === 'T' ? 'They are' : 'they are')],
 ];
 
+/** @param {ReplyParts} parts @param {string} name @returns {ReplyParts} */
 function formal(parts, name) {
+  /** @param {string} s */
   const fix = (s) => {
     let out = stripEmoji(s);
-    for (const [re, to] of CONTRACTIONS) out = out.replace(re, to);
+    for (const swap of CONTRACTIONS) out = applySwap(out, swap);
     return out
       .replace(/\bThanks\b/g, 'Thank you')
       .replace(/\bthanks\b/g, 'thank you')
@@ -156,6 +190,7 @@ function formal(parts, name) {
   return { ...parts, greet, paras, ticketLine: fix(parts.ticketLine), sign };
 }
 
+/** @type {Swap[]} */
 const SIMPLE_WORDS = [
   [/\binconvenience\b/gi, 'trouble'],
   [/\bapproximately\b/gi, 'about'],
@@ -180,10 +215,12 @@ const SIMPLE_WORDS = [
   [/\bconcerning\b/gi, 'worrying'],
 ];
 
+/** @param {ReplyParts} parts @returns {ReplyParts} */
 function simpler(parts) {
+  /** @param {string} p */
   const simplify = (p) => {
     let out = p;
-    for (const [re, to] of SIMPLE_WORDS) out = out.replace(re, to);
+    for (const swap of SIMPLE_WORDS) out = applySwap(out, swap);
     // Break long sentences at natural joins.
     return out
       .split('\n')
@@ -201,13 +238,20 @@ function simpler(parts) {
   return { ...parts, paras: parts.paras.map(simplify) };
 }
 
+/**
+ * The reply changed as the agent asked (shorter, warmer, more formal, simpler).
+ * @param {ClaudeRequest} body  the /api/refine request server.js sends
+ */
 function refine(body) {
   const text = userText(body);
-  const ticketId = ((body.system || '').match(/ticket number (\S+?)\./) || [])[1] || '';
+  // server.js always sends the system prompt as text.
+  const system = /** @type {string} */ (body.system || '');
+  const ticketId = (system.match(/ticket number (\S+?)\./) || [])[1] || '';
   const cur = (text.match(/Current reply:\n([\s\S]*?)\n\nInstruction:/) || [])[1] || text;
   const instruction = ((text.match(/\n\nInstruction: ([\s\S]*)$/) || [])[1] || '').toLowerCase();
   const greetName = (cur.match(/^(?:hi|hello|hey|dear)\s+([^,\n]+),/im) || [])[1] || 'there';
   let parts = splitReply(cur.trim(), ticketId || '§§');
+  /** @type {((p: ReplyParts) => ReplyParts)[]} */
   const steps = [];
   if (/\bshorter\b|\bbrief|concise|\btrim\b|\bcut\b|less words|fewer words/.test(instruction)) steps.push(shorter);
   if (/warm|friendl|personal|kind/.test(instruction)) steps.push((p) => warmer(p, greetName.split(' ')[0]));

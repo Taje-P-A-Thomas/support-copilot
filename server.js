@@ -15,7 +15,9 @@ const { report } = require('./lib/dashboard');
 const APP_ID = 'support-copilot';
 const PORT = process.env.PORT || 3003;
 // Tickets and analyses visitors add clear at midnight (Jamaica time), so the inbox starts each day on the samples.
-const db = createStore('support', { analyses: [], tickets: [] }, { daily: ['analyses', 'tickets'] });
+const db = createStore('support', /** @type {SupportData} */ ({ analyses: [], tickets: [] }), {
+  daily: ['analyses', 'tickets'],
+});
 
 const CATEGORIES = [
   'delivery',
@@ -28,17 +30,20 @@ const CATEGORIES = [
   'complaint',
   'other',
 ];
+/** @type {Record<string, string>} */
 const TONES = {
   friendly: 'warm, friendly and conversational',
   professional: 'polished, professional and concise',
   apologetic: 'deeply apologetic and reassuring, taking clear ownership',
 };
+/** @type {Record<Ticket['channel'], string>} */
 const CHANNEL_STYLE = {
   email: 'Email: greeting with first name, short paragraphs, sign off with the team signature.',
   chat: 'Live chat: 2-4 short sentences, no formal sign-off block.',
   whatsapp: 'WhatsApp: short and friendly, 2-4 short lines, light emoji allowed, no formal sign-off block.',
 };
 
+/** @type {StructuredTool} */
 const analysisTool = {
   name: 'support_assist',
   description: 'Return the triage and the drafted reply for this support ticket.',
@@ -80,11 +85,17 @@ const analysisTool = {
   },
 };
 
+/**
+ * A ticket from the request, trimmed to size (it must have a body).
+ * @param {{ id?: unknown, customer?: unknown, channel?: unknown, subject?: unknown, body?: unknown }} [t]
+ * @returns {Ticket}
+ */
 function cleanTicket(t = {}) {
+  /** @type {Ticket} */
   const ticket = {
     id: String(t.id || `IC-${crypto.randomInt(20000, 99999)}`).slice(0, 30),
     customer: String(t.customer || 'Customer').slice(0, 80),
-    channel: ['email', 'chat', 'whatsapp'].includes(t.channel) ? t.channel : 'email',
+    channel: t.channel === 'email' || t.channel === 'chat' || t.channel === 'whatsapp' ? t.channel : 'email',
     subject: String(t.subject || '').slice(0, 200),
     body: String(t.body || '').slice(0, 4000),
   };
@@ -94,6 +105,7 @@ function cleanTicket(t = {}) {
   return ticket;
 }
 
+/** @param {string} tone @param {Ticket['channel']} channel */
 function systemPrompt(tone, channel) {
   return `You are a support copilot for ${kb.company}. ${kb.about}
 You help a human support agent. You never contact the customer yourself: the agent reviews and sends your draft.
@@ -134,10 +146,12 @@ app.get('/api/meta', (req, res) => {
 
 // Sample tickets store how many minutes ago they arrived, so their ages stay realistic on every visit.
 // Tickets a visitor adds are saved for that browser (owner = the page's client id).
+/** The page's client id, or "" when it isn't one. @param {unknown} v */
 const cleanClient = (v) => (typeof v === 'string' && /^[\w-]{8,64}$/.test(v) ? v : '');
 app.get('/api/tickets', (req, res) => {
   const now = Date.now();
   const client = cleanClient(req.query.client);
+  /** @type {Map<string, Analysis>} */
   const latest = new Map();
   for (const a of db.data.analyses) if (!latest.has(a.ticket.id)) latest.set(a.ticket.id, a);
   const own = client ? db.data.tickets.filter((t) => t.owner === client).map(({ owner: _owner, ...t }) => t) : [];
@@ -161,6 +175,7 @@ app.post('/api/tickets', rateLimit({ max: 30 }), (req, res, next) => {
     const ticket = cleanTicket(req.body?.ticket);
     if (sampleTickets.some((t) => t.id === ticket.id) || db.data.tickets.some((t) => t.id === ticket.id))
       ticket.id = `IC-${crypto.randomInt(20000, 99999)}`;
+    /** @type {SavedTicket} */
     const saved = { ...ticket, receivedAt: new Date().toISOString(), owner: client };
     db.push('tickets', saved, 200);
     const { owner: _owner, ...out } = saved;
@@ -174,7 +189,7 @@ app.post('/api/analyze', rateLimit(), async (req, res, next) => {
   try {
     const ticket = cleanTicket(req.body?.ticket);
     const tone = TONES[req.body?.tone] ? req.body.tone : 'friendly';
-    const { data } = await structured({
+    const answer = await structured({
       system: systemPrompt(tone, ticket.channel),
       tool: analysisTool,
       maxTokens: 2000,
@@ -185,12 +200,15 @@ app.post('/api/analyze', rateLimit(), async (req, res, next) => {
         },
       ],
     });
+    // Structured outputs return JSON that matches analysisTool.input_schema.
+    const data = /** @type {TriageResult} */ (answer.data);
 
     // Keep only article IDs that exist, and attach their titles for the UI.
     const articles = (Array.isArray(data.kb_articles) ? data.kb_articles : [])
       .map((id) => kb.articles.find((a) => a.id === String(id).toUpperCase().trim()))
-      .filter(Boolean)
+      .filter((a) => a !== undefined)
       .map(({ id, title }) => ({ id, title }));
+    /** @type {Analysis} */
     const analysis = {
       id: crypto.randomUUID(),
       ticket,

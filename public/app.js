@@ -1,9 +1,9 @@
 const ticketsEl = document.getElementById('tickets');
 const ticketPane = document.getElementById('ticketPane');
-const replyEl = document.getElementById('reply');
-const toneEl = document.getElementById('tone');
-const analyzeBtn = document.getElementById('analyzeBtn');
-const copyBtn = document.getElementById('copyBtn');
+const replyEl = /** @type {HTMLTextAreaElement} */ (document.getElementById('reply'));
+const toneEl = /** @type {HTMLSelectElement} */ (document.getElementById('tone'));
+const analyzeBtn = /** @type {HTMLButtonElement} */ (document.getElementById('analyzeBtn'));
+const copyBtn = /** @type {HTMLButtonElement} */ (document.getElementById('copyBtn'));
 const statusEl = document.getElementById('draftStatus');
 const refineEl = document.getElementById('refine');
 
@@ -30,13 +30,13 @@ const SENTIMENT = { angry: 'bad', frustrated: 'warn', neutral: '', positive: 'ok
 const CHANNEL = { email: '✉️ Email', chat: '💬 Chat', whatsapp: '🟢 WhatsApp' };
 const ago = (iso) => {
   if (!iso) return 'now';
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
   return m < 60 ? `${Math.max(m, 0)}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d`;
 };
 
 function renderInbox() {
   const count = document.getElementById('inboxCount');
-  if (count) count.textContent = tickets.length;
+  if (count) count.textContent = String(tickets.length);
   ticketsEl.innerHTML = tickets
     .map(
       (t) => `
@@ -86,7 +86,7 @@ function select(id) {
 }
 
 ticketsEl.addEventListener('click', (e) => {
-  const li = e.target.closest('li[data-id]');
+  const li = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('li[data-id]'));
   if (li) select(li.dataset.id);
 });
 
@@ -104,7 +104,7 @@ async function post(url, body) {
 function setBusy(on, text = '') {
   busy = on;
   analyzeBtn.disabled = on || !current;
-  refineEl.querySelectorAll('button').forEach((b) => {
+  refineEl.querySelectorAll('button').forEach((/** @type {HTMLButtonElement} */ b) => {
     b.disabled = on;
   });
   statusEl.innerHTML = on ? `<span class="spinner dark"></span> ${esc(text)}` : esc(text);
@@ -137,13 +137,14 @@ analyzeBtn.addEventListener('click', async () => {
 });
 
 refineEl.addEventListener('click', async (e) => {
-  const instruction = e.target.dataset?.i;
+  const clicked = /** @type {HTMLElement} */ (e.target);
+  const instruction = clicked.dataset?.i;
   if (!instruction || !current || busy) return;
   if (!replyEl.value.trim()) {
     statusEl.textContent = 'Draft a reply first.';
     return;
   }
-  setBusy(true, `${e.target.textContent}...`);
+  setBusy(true, `${clicked.textContent}...`);
   try {
     const { id, customer, channel, subject, body } = current;
     const data = await post('/api/refine', {
@@ -172,20 +173,22 @@ replyEl.addEventListener('input', () => {
 });
 
 // New ticket dialog
-const dialog = document.getElementById('newDialog');
-document.getElementById('newBtn').addEventListener('click', () => dialog.showModal());
+const dialog = /** @type {HTMLDialogElement} */ (document.getElementById('newDialog'));
+/** @type {HTMLButtonElement} */ (document.getElementById('newBtn')).addEventListener('click', () =>
+  dialog.showModal(),
+);
 dialog.addEventListener('close', async () => {
   if (dialog.returnValue !== 'ok') return;
   let t = {
     id: `IC-${Math.floor(20000 + Math.random() * 79999)}`,
-    customer: document.getElementById('nCustomer').value.trim(),
-    channel: document.getElementById('nChannel').value,
-    subject: document.getElementById('nSubject').value.trim(),
-    body: document.getElementById('nBody').value.trim(),
+    customer: /** @type {HTMLInputElement} */ (document.getElementById('nCustomer')).value.trim(),
+    channel: /** @type {HTMLSelectElement} */ (document.getElementById('nChannel')).value,
+    subject: /** @type {HTMLInputElement} */ (document.getElementById('nSubject')).value.trim(),
+    body: /** @type {HTMLTextAreaElement} */ (document.getElementById('nBody')).value.trim(),
     receivedAt: new Date().toISOString(),
   };
   if (!t.customer || !t.body) return;
-  document.getElementById('newForm').reset();
+  /** @type {HTMLFormElement} */ (document.getElementById('newForm')).reset();
   // Save it so it's still in the inbox after a reload.
   let saveError = '';
   try {

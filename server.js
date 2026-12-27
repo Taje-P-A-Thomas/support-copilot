@@ -89,9 +89,7 @@ function cleanTicket(t = {}) {
     body: String(t.body || '').slice(0, 4000),
   };
   if (!ticket.body.trim()) {
-    const e = new Error('The ticket needs a message body.');
-    e.status = 400;
-    throw e;
+    throw Object.assign(new Error('The ticket needs a message body.'), { status: 400 });
   }
   return ticket;
 }
@@ -142,7 +140,7 @@ app.get('/api/tickets', (req, res) => {
   const client = cleanClient(req.query.client);
   const latest = new Map();
   for (const a of db.data.analyses) if (!latest.has(a.ticket.id)) latest.set(a.ticket.id, a);
-  const own = client ? db.data.tickets.filter((t) => t.owner === client).map(({ owner, ...t }) => t) : [];
+  const own = client ? db.data.tickets.filter((t) => t.owner === client).map(({ owner: _owner, ...t }) => t) : [];
   const samples = sampleTickets.map(({ receivedMinutesAgo, ...t }) => ({
     ...t,
     receivedAt: new Date(now - receivedMinutesAgo * 60000).toISOString(),
@@ -165,7 +163,7 @@ app.post('/api/tickets', rateLimit({ max: 30 }), (req, res, next) => {
       ticket.id = `IC-${crypto.randomInt(20000, 99999)}`;
     const saved = { ...ticket, receivedAt: new Date().toISOString(), owner: client };
     db.push('tickets', saved, 200);
-    const { owner, ...out } = saved;
+    const { owner: _owner, ...out } = saved;
     res.status(201).json({ ticket: out });
   } catch (e) {
     next(e);

@@ -1,0 +1,209 @@
+{
+  "SAMPLES": {
+    "IC-10482": {
+      "summary": "Kimberley received two smashed egg trays (JMD 1,800 each) and juice-soaked bread on order #88213, the second damaged delivery this month; she has photos.",
+      "customer_goal": "To be refunded for the damaged items and to stop receiving broken eggs in her deliveries.",
+      "category": "missing_or_damaged",
+      "priority": "high",
+      "sentiment": "frustrated",
+      "kb_articles": ["KB-03", "KB-07"],
+      "escalate": false,
+      "escalation_reason": "",
+      "next_steps": [
+        "Ask Kimberley to reply with her photos of the eggs, juice and bread (KB-03 needs a photo for damaged items).",
+        "Refund both egg trays (JMD 3,600) plus the juice and bread at their order prices, as store credit (instant) or to her card (5-10 business days), whichever she picks.",
+        "If the juice and bread take the total over JMD 5,000, get supervisor approval before issuing it (KB-03).",
+        "Add 300 goodwill Rewards points for the repeat issue (KB-07).",
+        "Flag order #88213 to the packing team: second damaged-eggs complaint from this customer this month."
+      ],
+      "internal_note": "Repeat damage: 2nd smashed-eggs delivery this month for this customer (order #88213). 2 egg trays JMD 3,600 + leaking juice box + bread. Refund within agent limit unless juice/bread push it over JMD 5,000. Offered 300 goodwill points. Next contact on the same issue = 3rd contact, escalate per KB-09.",
+      "reply": {
+        "open": {
+          "friendly": "Two trays of smashed eggs, and juice leaking all over your bread, for the second time this month: I completely understand why you're tired of this. You should be able to unpack your groceries without wondering what's broken, and I'm sorry we let you down again.",
+          "professional": "Thank you for letting us know, and for keeping photos. Receiving two damaged egg trays and juice-soaked bread for the second time this month falls well short of the standard you should expect from us.",
+          "apologetic": "I am truly sorry. Opening your order to find two trays of eggs smashed again, with the juice box leaking all over your bread, is exactly what should never happen, and the fact that it is the second time this month is entirely on us. I take full ownership of this."
+        },
+        "body": {
+          "friendly": [
+            "Here's what I'm doing for order #88213:\n• A refund for both egg trays (JMD 3,600), plus the juice box and the bread it soaked.\n• You choose how you get it: store credit is instant, or a refund to your card takes 5 to 10 business days. Just reply and let me know which you prefer.\n• I'm also adding 300 Island Cart Rewards points to your account for the trouble.",
+            "Could you reply with the photos you took? They help us process the refund and show our packing team exactly what went wrong, so it doesn't happen a third time."
+          ],
+          "professional": [
+            "For order #88213, we will:\n• Refund both egg trays (JMD 3,600), together with the juice box and the bread that was damaged.\n• Issue the refund as store credit, which is instant, or to your card, which takes 5 to 10 business days. Please let us know which you prefer.\n• Add 300 Island Cart Rewards points to your account in recognition of the repeated issue.",
+            "Please reply with the photos you took. They allow us to complete the refund and to address the packing issue with our team."
+          ],
+          "apologetic": [
+            "To put this right on order #88213:\n• I'm refunding both egg trays (JMD 3,600), plus the juice box and the bread it ruined.\n• You can have it as store credit straight away, or back on your card within 5 to 10 business days, whichever is easier for you.\n• I'm adding 300 Island Cart Rewards points to your account. I know points don't undo a second spoiled delivery, but I want you to know we've heard you.",
+            "When you have a moment, please send the photos you took. I'll share them with our packing team so they can see exactly what went wrong and make sure it doesn't happen again."
+          ]
+        },
+        "close": {
+          "friendly": "Thanks for bearing with us, Kimberley.",
+          "professional": "Thank you for your patience while we resolve this.",
+          "apologetic": "Again, I am so sorry, Kimberley."
+        }
+      }
+    },
+    "IC-10483": {
+      "summary": "Andre's order 88240 (4-6 PM slot) still hadn't arrived at 6:50 PM, nobody called, and he has guests arriving at 8.",
+      "customer_goal": "To know exactly where his order is and get it delivered before his guests arrive at 8 PM.",
+      "category": "delivery",
+      "priority": "urgent",
+      "sentiment": "frustrated",
+      "kb_articles": ["KB-02", "KB-01"],
+      "escalate": false,
+      "escalation_reason": "",
+      "next_steps": [
+        "Check the driver's live status for order 88240 in the dispatch tool right now.",
+        "Message Andre back in this chat with a firm ETA within a few minutes.",
+        "Confirm the JMD 600 late-delivery credit (driver is 50 minutes past the slot, so it applies automatically within 24 hours).",
+        "If the driver cannot reach him, treat it as missed: offer the next available slot with priority and refund the delivery fee (KB-02)."
+      ],
+      "internal_note": "Live late delivery: order 88240, 4-6 PM slot, 50 min past slot end at 6:50 PM, no call from driver. Customer has guests at 8 PM. Qualifies for automatic JMD 600 credit (KB-02). Chase dispatch now; if missed, priority next slot + delivery fee refund.",
+      "reply": {
+        "open": {
+          "friendly": "Andre, I know you've got guests coming at 8, so an order that's 50 minutes late with no call is the last thing you need. I'm on it right now.",
+          "professional": "Andre, thank you for your patience. Your order should have arrived by 6 PM, and I understand the time pressure with guests arriving at 8.",
+          "apologetic": "Andre, I'm really sorry: your order should have been with you by 6, nobody called, and you've got guests at 8. That's not okay, and I'm on it right now."
+        },
+        "body": {
+          "friendly": [
+            "I'm checking your driver's live location for order 88240 and will message you back here in a few minutes with a firm arrival time. Because it's more than 30 minutes past your slot, a JMD 600 credit will go on your account automatically within 24 hours."
+          ],
+          "professional": [
+            "I am checking your driver's live status for order 88240 now and will update you here within a few minutes with a confirmed arrival time. As the delivery is more than 30 minutes past your slot, a JMD 600 credit will be applied to your account automatically within 24 hours."
+          ],
+          "apologetic": [
+            "I'm checking exactly where your driver is with order 88240 and I'll come back to you here within a few minutes with a firm time. Since it's more than 30 minutes past your slot, a JMD 600 credit will be added to your account automatically within 24 hours."
+          ]
+        },
+        "close": {}
+      }
+    },
+    "IC-10484": {
+      "summary": "Sasha-Gaye sees two JMD 9,460 charges on her card from yesterday for a single order, 88197.",
+      "customer_goal": "To confirm whether she was charged twice and get any duplicate charge removed.",
+      "category": "billing",
+      "priority": "high",
+      "sentiment": "neutral",
+      "kb_articles": ["KB-06"],
+      "escalate": false,
+      "escalation_reason": "",
+      "next_steps": [
+        "Look up order 88197 in billing and check whether one of the JMD 9,460 entries is the checkout authorisation hold.",
+        "If it is a pending hold, tell Sasha-Gaye it usually drops off within 3-5 business days.",
+        "If both charges have posted, confirm the double charge, refund it in full and escalate to billing (KB-06).",
+        "Reply with the outcome; do not ask for her full card number."
+      ],
+      "internal_note": "Possible duplicate charge: 2 x JMD 9,460 on order 88197 (yesterday). Most likely the authorisation hold plus the final charge (KB-06). If both posted, refund in full and escalate to billing. Customer is polite and calm.",
+      "reply": {
+        "open": {
+          "friendly": "Seeing the same JMD 9,460 twice on your card for one order would worry anyone, so thank you for checking with us right away.",
+          "professional": "Thank you for contacting us about the two JMD 9,460 charges for order 88197. I understand how concerning an unexpected duplicate charge can be.",
+          "apologetic": "I'm sorry for the worry this has caused. Seeing JMD 9,460 come off your card twice for one order is stressful, and I want to get you a clear answer quickly."
+        },
+        "body": {
+          "friendly": [
+            "Here's what's most likely happening: when you check out, we place a temporary hold on your card, and then charge the final amount after delivery. For a short time, both can show up. A duplicate pending hold usually drops off on its own within 3 to 5 business days.",
+            "I'm checking order 88197 now to confirm. If both charges have actually gone through, we'll refund the extra JMD 9,460 in full and our billing team will follow it through. It would help to know whether both entries show as \"pending\" or \"posted\" in your banking app."
+          ],
+          "professional": [
+            "When an order is placed, we authorise the card at checkout and charge the final amount after delivery, so both entries may appear for a short period. A duplicate pending authorisation normally drops off within 3 to 5 business days.",
+            "I am reviewing order 88197 to confirm. If both charges have been completed, the duplicate JMD 9,460 will be refunded in full and the matter escalated to our billing team. It would help to know whether both entries appear as \"pending\" or \"posted\" on your statement."
+          ],
+          "apologetic": [
+            "The most common cause is our checkout hold: we authorise your card when you order and charge the final amount after delivery, so for a little while both can appear. That extra pending hold usually disappears within 3 to 5 business days.",
+            "I'm checking order 88197 right now. If you really were charged twice, the extra JMD 9,460 will be refunded in full and our billing team will make sure it's handled. If you can, let me know whether both entries say \"pending\" or \"posted\" in your banking app."
+          ]
+        },
+        "close": {
+          "friendly": "I'll be back in touch as soon as I've confirmed.",
+          "professional": "We will update you as soon as our review is complete.",
+          "apologetic": "I'll update you as soon as I've confirmed, and I'm sorry again for the worry."
+        }
+      }
+    },
+    "IC-10485": {
+      "summary": "Michael wants to move tomorrow's delivery for order 88255 from 10-12 to a slot after 3 PM and add 2 bags of ice.",
+      "customer_goal": "A later delivery slot tomorrow (after 3 PM) with 2 bags of ice added to the order.",
+      "category": "order_change",
+      "priority": "normal",
+      "sentiment": "positive",
+      "kb_articles": ["KB-05", "KB-01"],
+      "escalate": false,
+      "escalation_reason": "",
+      "next_steps": [
+        "Open order 88255 and move it to the first free 2-hour slot after 3 PM tomorrow (3-5 PM if available).",
+        "Add 2 bags of ice; items can be added up to 3 hours before the new slot (KB-05).",
+        "Confirm there is no fee, as picking has not started.",
+        "Message Michael on WhatsApp with the new slot once it is saved."
+      ],
+      "internal_note": "Order change: 88255 from tomorrow 10-12 to after 3 PM, add 2 bags of ice. Well before picking starts, so free (KB-05). Confirm the new slot back to the customer.",
+      "reply": {
+        "open": {
+          "friendly": "Hi Michael! 👋 No problem at all, happy to sort that out for you.",
+          "professional": "Hi Michael, thank you for letting us know in good time.",
+          "apologetic": "Hi Michael, sorry for any hassle with the timing, let's get this sorted for you."
+        },
+        "body": {
+          "friendly": [
+            "I'll move order 88255 from 10-12 to the 3-5 PM slot tomorrow (or the next free slot after 3 if that one's full) and add 2 bags of ice 🧊 There's no fee, since we haven't started picking yet.",
+            "I'll send you a quick confirmation here once it's done ✅"
+          ],
+          "professional": [
+            "I will move order 88255 from 10-12 to the 3-5 PM slot tomorrow, or the next available slot after 3, and add 2 bags of ice. There is no charge for this change.",
+            "I'll confirm here once it is updated."
+          ],
+          "apologetic": [
+            "I'll move order 88255 from 10-12 to the 3-5 PM slot tomorrow (or the next free one after 3) and add the 2 bags of ice. There's no fee for the change.",
+            "I'll confirm here as soon as it's done ✅"
+          ]
+        },
+        "close": {}
+      }
+    },
+    "IC-10486": {
+      "summary": "Tanya received a whole chicken that smelled off; her son had a stomach ache after eating rice cooked near it. She wants a full refund of the JMD 14,300 order and to know what Island Cart is doing about it.",
+      "customer_goal": "A full refund of JMD 14,300 and assurance that the food-safety problem is being dealt with.",
+      "category": "missing_or_damaged",
+      "priority": "urgent",
+      "sentiment": "angry",
+      "kb_articles": ["KB-03", "KB-09"],
+      "escalate": true,
+      "escalation_reason": "Food safety concern (spoiled chicken, possible illness) and a refund request of JMD 14,300, above the JMD 5,000 agent limit (KB-09).",
+      "next_steps": [
+        "Escalate to a supervisor now: food safety concern plus a JMD 14,300 refund request (KB-09).",
+        "Reply to Tanya today acknowledging her son, confirming the escalation and asking for a photo of the chicken and its packaging/label.",
+        "Log the product, delivery date and batch details for the supervisor and quality follow-up.",
+        "Let the supervisor approve and confirm the refund amount; do not promise the full JMD 14,300 yourself."
+      ],
+      "internal_note": "FOOD SAFETY: whole chicken smelled off on delivery yesterday; customer's son had a stomach ache after eating rice cooked near it. Customer requests full order refund JMD 14,300 (above JMD 5,000 agent limit). Escalated to supervisor per KB-09. Photo of product/packaging requested. Handle with care: customer is upset.",
+      "reply": {
+        "open": {
+          "friendly": "I'm so sorry. Opening a chicken that smells off is upsetting enough, and hearing that your son had a stomach ache afterwards is worrying. I hope he's feeling better, and if his symptoms continue, please do have him checked by a doctor.",
+          "professional": "Thank you for telling us about this right away. A chicken that smelled off on delivery, and your son feeling unwell afterwards, is a serious matter, and I hope he is feeling better. If his symptoms continue, please have him seen by a doctor.",
+          "apologetic": "Tanya, I am deeply sorry. You trusted us with food for your family, the chicken arrived smelling off, and your son had a stomach ache afterwards. That should never have happened. I really hope he's feeling better, and if his symptoms continue, please have him checked by a doctor."
+        },
+        "body": {
+          "friendly": [
+            "Here's what's happening now: I've flagged your order as a food-safety concern, which goes straight to a supervisor. Your request for a full refund of the JMD 14,300 order is with them, as they're the person who can approve it, and they'll be in touch with you directly.",
+            "To help them look into exactly what went wrong, could you reply with a photo of the chicken and its packaging or label, if you still have it?"
+          ],
+          "professional": [
+            "I have escalated your order to a supervisor as a food-safety concern. Your request for a full refund of the JMD 14,300 order is with them for approval, and they will contact you directly.",
+            "To support the review, please reply with a photo of the chicken and its packaging or label, if it is still available."
+          ],
+          "apologetic": [
+            "I've escalated this to a supervisor as a food-safety concern, so it's being looked at by someone with the authority to act on it. Your request for a full refund of the JMD 14,300 order is with them, and they will contact you directly.",
+            "If you still have the chicken or its packaging, a photo of it and the label would really help us trace what went wrong and stop it from happening to anyone else."
+          ]
+        },
+        "close": {
+          "friendly": "Thank you for telling us, Tanya.",
+          "professional": "Thank you for bringing this to our attention.",
+          "apologetic": "Again, I am truly sorry, and I hope your son feels better soon."
+        }
+      }
+    }
+  }
+}

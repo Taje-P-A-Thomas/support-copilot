@@ -10,6 +10,7 @@ const { MODEL, getClient, textOf, structured, errorHandler, useDemo, aiStatus } 
 useDemo(require('./demo'));
 const { createStore, dataMiddleware } = require('./lib/store');
 const { rateLimit } = require('./lib/ratelimit');
+const { accountMiddleware, accountRoutes } = require('./lib/account-routes');
 const { report } = require('./lib/dashboard');
 
 const APP_ID = 'support-copilot';
@@ -17,6 +18,7 @@ const PORT = process.env.PORT || 3003;
 // Tickets and analyses visitors add clear at midnight (Jamaica time), so the inbox starts each day on the samples.
 const db = createStore('support', /** @type {SupportData} */ ({ analyses: [], tickets: [] }), {
   daily: ['analyses', 'tickets'],
+  perAccount: true, // a signed-in member's tickets and drafts are saved to their account
 });
 
 const CATEGORIES = [
@@ -132,6 +134,9 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public'))); // local only: on Vercel, public/ is served by the CDN
 app.get('/api/ai-status', (req, res) => res.json(aiStatus()));
+// Accounts: who is signed in (before the data, so a member's request loads their own workspace).
+app.use(accountMiddleware(APP_ID));
+app.use('/api/account', accountRoutes(APP_ID));
 app.use(dataMiddleware());
 
 app.get('/api/meta', (req, res) => {
@@ -145,7 +150,8 @@ app.get('/api/meta', (req, res) => {
 });
 
 // Sample tickets store how many minutes ago they arrived, so their ages stay realistic on every visit.
-// Tickets a visitor adds are saved for that browser (owner = the page's client id).
+// Tickets a signed-out visitor adds are saved for that browser (owner = the page's client id); a
+// signed-in member's tickets are saved in their own workspace and show on every device they use.
 /** The page's client id, or "" when it isn't one. @param {unknown} v */
 const cleanClient = (v) => (typeof v === 'string' && /^[\w-]{8,64}$/.test(v) ? v : '');
 app.get('/api/tickets', (req, res) => {
@@ -154,7 +160,8 @@ app.get('/api/tickets', (req, res) => {
   /** @type {Map<string, Analysis>} */
   const latest = new Map();
   for (const a of db.data.analyses) if (!latest.has(a.ticket.id)) latest.set(a.ticket.id, a);
-  const own = client ? db.data.tickets.filter((t) => t.owner === client).map(({ owner: _owner, ...t }) => t) : [];
+  const mine = db.inWorkspace ? db.data.tickets : client ? db.data.tickets.filter((t) => t.owner === client) : [];
+  const own = mine.map(({ owner: _owner, ...t }) => t);
   const samples = sampleTickets.map(({ receivedMinutesAgo, ...t }) => ({
     ...t,
     receivedAt: new Date(now - receivedMinutesAgo * 60000).toISOString(),
@@ -170,7 +177,7 @@ app.get('/api/tickets', (req, res) => {
 
 app.post('/api/tickets', rateLimit({ max: 30 }), (req, res, next) => {
   try {
-    const client = cleanClient(req.body?.client);
+    const client = db.inWorkspace ? 'account' : cleanClient(req.body?.client);
     if (!client) return res.status(400).json({ error: 'Missing client id.' });
     const ticket = cleanTicket(req.body?.ticket);
     if (sampleTickets.some((t) => t.id === ticket.id) || db.data.tickets.some((t) => t.id === ticket.id))

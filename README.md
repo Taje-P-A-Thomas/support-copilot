@@ -10,7 +10,16 @@ Part of Tajé Thomas's AI portfolio. Powered by Claude.
 **Portfolio pillar:** AI & Software Systems  
 **More of my work:** [all projects](https://github.com/Taje-P-A-Thomas?tab=repositories)
 
-![Screenshot](docs/screenshot.jpg)
+## Screenshots
+
+![The inbox of sample tickets](docs/screenshots/home.jpg)
+_The inbox of sample tickets._
+
+![Triage, the policies used and a drafted reply ready to edit](docs/screenshots/draft.jpg)
+_Triage, the policies used and a drafted reply ready to edit._
+
+![The account panel for the shared demo account](docs/screenshots/account.jpg)
+_The account panel for the shared demo account._
 
 ## How it works
 

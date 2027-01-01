@@ -10,7 +10,7 @@ Build a Node 20+ Express app: an AI copilot for customer support agents at a fic
 - Reply rules in the system prompt: specific empathy opener, customer's first name and details, clear next step, closing line with the ticket number, signature for email.
 - POST /api/refine rewrites a draft. Keep a short history in Postgres (lib/store.js).
 - Use @anthropic-ai/sdk with ANTHROPIC_API_KEY and CLAUDE_MODEL. Report ticket_analyzed and reply_refined to the dashboard. Rate limit, GET /health.
-- Footer: "Built by Tajé Thomas · AI automation portfolio".
+- Footer: "Designed and Developed by Tajé Pierre André Thomas · AI automation portfolio".
 
 Project conventions:
 - No frontend framework or build step. Static files are served from /public.

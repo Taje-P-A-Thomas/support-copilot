@@ -4,7 +4,7 @@
 
 An inbox for a support agent at Island Cart (fictional Jamaican grocery delivery). Pick a ticket and Claude triages it (category, priority, sentiment, a one-line summary), finds the right help articles, and drafts a reply in the chosen tone. One click makes the reply shorter, warmer, more formal or simpler.
 
-Part of Tajé Thomas's AI portfolio. Powered by Claude.
+Part of Tajé Thomas's AI portfolio. Designed and Developed by Tajé Pierre André Thomas. Powered by Claude.
 
 **Live demo:** https://taje-support-copilot.vercel.app  
 **Portfolio pillar:** AI & Software Systems  
